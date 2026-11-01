@@ -30,7 +30,7 @@ Thus the goal of this tool is provide a way to deploy model(s) in one (or many) 
 
 ## Available models and tools
 
-All wraps are deployed with [Nix](https://nixos.org/). Most neural-model wraps run on GPU (`cuda:0` or `GPU:0`); CPU-only tools are identified in their table entry. Launch any of them with `nix run github:afermg/<repo> -- ipc:///tmp/<name>.ipc`. With `nahual >= 0.0.9` a single server can host multiple `setup()` calls — re-call setup with a new dict to swap models without restarting.
+All wraps are deployed with [Nix](https://nixos.org/). **Non-Nix users can also deploy pinned OCI archives with rootless Podman**, starting with the JUMP-lite models and Cellpose; see the [container guide](containers/README.md) for the supported subset, build/transfer instructions, and validation status. Most neural-model wraps run on GPU (`cuda:0` or `GPU:0`); CPU-only tools are identified in their table entry. Launch any of them with `nix run github:afermg/<repo> -- ipc:///tmp/<name>.ipc`. With `nahual >= 0.0.9` a single server can host multiple `setup()` calls — re-call setup with a new dict to swap models without restarting.
 
 ### Embeddings / feature extraction
 
@@ -94,7 +94,24 @@ Listed here so users can find them, not as recommended building blocks.
 - **Micronucleus detector / CHAMMI-75 / Virtual staining** — discussion-mentioned but no public upstream URL was provided.
 
 ## Usage
-### Step 1: Deploy server
+
+### Without Nix: Podman
+
+Install this branch's wheel and obtain a model archive plus its SHA-256 from a
+trusted builder. No Nix installation or host Nix-store mount is needed:
+
+```bash
+nahual-container load cellpose cellpose.tar.gz --sha256 "$TRUSTED_SHA256"
+nahual-container run cellpose --detach
+nahual-container smoke cellpose
+```
+
+Existing Python clients use `tcp://127.0.0.1:5555`. See the
+[container guide](containers/README.md) for JUMP-lite models, Unix sockets,
+GPU opt-in, persistent caches, and the prioritized rollout. Images are not yet
+published to a registry; `run` never pulls or builds implicitly.
+
+### With Nix — Step 1: Deploy server
 `cd` to the model you want to deploy. In this case we will test the image embedding model DINOv2.
 
 ```bash
@@ -198,7 +215,7 @@ To reduce maintenance burden, we support only the necessary data types:
 - Numpy arrays (and numpy-able lists/tuples): The main type of data we deal with.
 
 ### Tech stack 
-- For model/tool deployment I use [Nix](https://nixos.org/), which gives me unique guarantees of reproducibility while allowing me to use bleeding-edge models and libraries. Implementation of OCI container support is coming.
+- For model/tool deployment I use [Nix](https://nixos.org/), which gives me unique guarantees of reproducibility while allowing me to use bleeding-edge models and libraries. [OCI archives](containers/README.md) also package these runtime closures for rootless Podman users who do not have Nix.
 - Transport layer I use [pynng](github.com/codypiersall/pynng), I like that it is very minimalistic and provides easy-to-reproduce [examples](https://github.com/codypiersall/pynng/tree/7fd3d76573c3cb40c1e5f7e10d4a6091e411b9c2/examples). NNG remains the standard transport even when the optional local shared-memory data plane is enabled. An alternative would have been `gRPC` + `protobuf`, but since I am trying to understand the constraints and tradeoffs I do not want to commit to a big framework unless I have a compelling reason to do so.
 
 ## Adding support for new models
@@ -208,7 +225,7 @@ Any model requires a thin layer that communicates using [nng](https://github.com
 - Formalize supported packet formats: (e.g., numpy arrays, dictionary).
 - Document server-side API.
 - Integrate into the [aliby](github.com/afermg/aliby) pipelining framework, in a way that is agnostic to which model is being used.
-- Implement OCI containers that wrap the Nix derivations.
+- Extend the [OCI/Podman rollout](containers/README.md) beyond the JUMP-lite models and Cellpose, and add image-registry distribution after license review.
 
 ## Why nahual?
 In Mesoamerican folklore, a Nahual is a shaman able to transform into different animals.

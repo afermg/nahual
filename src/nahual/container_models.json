@@ -1,0 +1,60 @@
+{
+  "nahual_revision": "56aa3fe1c36fe891a933a76d05db6fca2c3673f1",
+  "models": [
+  {
+    "name": "dinov2", "repository": "afermg/dinov2", "revision": "39fe80f0d6e77609d63aab6923863f024e48d6f4", "image": "dinov2", "status": "recipe", "group": "JUMP-lite",
+    "smoke": {"setup": {"repo_or_dir": "facebookresearch/dinov2", "model_name": "dinov2_vits14", "pretrained": true}, "input_shape": [1, 3, 1, 28, 28], "output_shape": [1, 384]}
+  },
+  {
+    "name": "morphem", "repository": "afermg/nahual_vit", "revision": "9b1bf63b16cc418e62ff78ed7293d295e59896ee", "image": "vit", "command": ["morphem"], "status": "recipe", "group": "JUMP-lite",
+    "smoke": {"setup": {"model_name": "CaicedoLab/MorphEm"}, "input_shape": [1, 2, 1, 224, 224], "output_shape": [1, 768]}
+  },
+  {
+    "name": "openphenom", "repository": "afermg/nahual_vit", "revision": "9b1bf63b16cc418e62ff78ed7293d295e59896ee", "image": "vit", "command": ["openphenom"], "status": "recipe", "group": "JUMP-lite",
+    "smoke": {"setup": {"model_name": "recursionpharma/OpenPhenom"}, "input_shape": [1, 5, 1, 224, 224], "output_shape": [1, 384]}
+  },
+  {
+    "name": "subcell", "repository": "afermg/SubCellPortable", "revision": "e931c94e329367ae3b85a55ebeaa8564f41af1c2", "image": "subcell", "status": "recipe", "group": "JUMP-lite",
+    "smoke": {"setup": {"model_type": "mae_contrast_supcon_model", "model_channels": "rybg"}, "input_shape": [1, 4, 1, 224, 224], "output_shape": [1, 1536]}
+  },
+  {
+    "name": "cellpose", "repository": "afermg/cellpose", "revision": "3cea282f0432a2e6c8d59d216b73cd5a779594ea", "image": "cellpose", "status": "recipe", "group": "segmentation",
+    "smoke": {"setup": {}, "input_shape": [1, 128, 128], "output_shape": [128, 128], "integer": true, "gaussian": true}
+  },
+  {"name": "unidino", "repository": "afermg/uniDINO", "revision": "7f834883000299f66b892f5e59f35f632d6fac3c", "image": "unidino", "status": "recipe", "group": "embeddings", "note": "Weight-free image; smoke uses random initialization, NOT pretrained accuracy. Official weights require separate CC BY-NC-ND 4.0 license acceptance.",
+    "smoke": {"setup": {"pretrained": false}, "input_shape": [1, 2, 1, 32, 32], "output_shape": [1, 768], "weights": "random initialization", "info_expect": {"load.loaded": false}}},
+  {"name": "charm", "repository": "afermg/nahual_charm_features", "revision": "364008aa427f958859baff47d7d3284f8952161d", "image": "charm", "status": "recipe", "group": "features", "note": "CPU-only classical descriptors; smoke covers Pixel Intensity Statistics.",
+    "smoke": {"setup": {"feature_names": ["Pixel Intensity Statistics ()"], "forking_executor": false}, "device_parameter": false, "input_shape": [1, 2, 1, 32, 32], "output_shape": [1, 10], "weights": "not applicable"}},
+
+  {"name": "scdino", "repository": "afermg/scDINO", "revision": "c96967d665d3b5fda1f6872992ae1f3822f62f9d", "image": "scdino", "status": "recipe", "group": "embeddings", "note": "Mount separately downloaded scdino.pth at /models with --models-dir; no bundled checkpoint.",
+    "smoke": {"setup": {"arch": "vit_small", "patch_size": 16, "in_chans": 5, "weights": "/models/scdino.pth", "checkpoint_key": "teacher"}, "requires_models": true, "input_shape": [1, 5, 1, 224, 224], "output_shape": [1, 384], "info_expect": {"load.missing": 0}}},
+
+  {"name": "dinov3", "repository": "afermg/dinov3", "revision": "acf69e5db22864940c69d1b8f3c20c720d2d16ed", "image": "dinov3", "status": "recipe", "group": "embeddings", "note": "Automatic smoke uses random initialization, not gated pretrained weights.",
+    "smoke": {"setup": {"model_name": "dinov3_vits16", "pretrained": false}, "input_shape": [1, 3, 1, 224, 224], "output_shape": [1, 384], "weights": "random initialization"}},
+
+  {"name": "channelsformer", "repository": "afermg/ChannelSFormer", "revision": "432f6be6262e77892127f783074e709faf5f85ce", "image": "channelsformer", "status": "recipe", "group": "embeddings", "note": "Smoke uses random initialization. Earlier build was interrupted by cache HTTP 522, not a demonstrated dependency failure.",
+    "smoke": {"setup": {"img_size": 224, "patch_size": 16, "in_chans": 5, "embed_dim": 384, "depth": 12, "num_heads": 6}, "input_shape": [1, 5, 1, 224, 224], "output_shape": [1, 384], "weights": "random initialization", "info_expect": {"load.weights": "random"}}},
+
+  {"name": "deepprofiler", "repository": "afermg/DeepProfiler", "revision": "c6a40cd8b66817b608b51de9074c4cd9fb202685", "image": "deepprofiler", "status": "recipe", "group": "embeddings", "note": "Earlier build stopped at a cache HTTP 522; fresh runtime validation required.",
+    "smoke": {"setup": {"backbone": "resnet50v2", "weights": "imagenet", "expected_channels": 3, "input_size": 224}, "input_shape": [1, 5, 1, 224, 224], "output_shape": [1, 4096], "info_expect": {"load.weights": "imagenet"}}},
+
+  {"name": "instanseg", "repository": "afermg/instanseg", "revision": "ad54e63a025da66eaaaef1c7cad8885df6a9a1e8", "image": "instanseg", "status": "recipe", "group": "segmentation",
+    "smoke": {"setup": {"model_id": "brightfield_nuclei", "verbosity": 1}, "input_shape": [1, 1, 1, 256, 256], "output_shape": [1, 256, 256], "integer": true}},
+
+  {"name": "embedseg", "repository": "afermg/EmbedSeg", "revision": "edc3a8f2df90683c7cf376b0301c0749b0dfeb96", "image": "embedseg", "status": "recipe", "group": "segmentation", "note": "Automatic smoke uses random initialization; supply your trained checkpoint for real segmentation.",
+    "smoke": {"setup": {"n_y": 256, "n_x": 256, "input_channels": 1, "seed_thresh": 0.99, "fg_thresh": 0.99}, "input_shape": [1, 1, 1, 256, 256], "output_shape": [1, 256, 256], "integer": true, "weights": "random initialization", "info_expect": {"weights": null}}},
+
+  {"name": "megaseg", "repository": "afermg/allencell-segmenter-ml", "revision": "cdc547745b2ea214b5bfb3bafccc55554dda1968", "image": "megaseg", "status": "recipe", "group": "segmentation", "note": "Earlier build stopped at a cache HTTP 522; fresh runtime validation required.",
+    "smoke": {"setup": {"overlap": 0.0, "sw_batch_size": 1}, "input_shape": [1, 1, 64, 128, 128], "output_shape": [1, 1, 64, 128, 128], "integer": true, "info_expect": {"model_type": "megaseg"}}},
+
+  {"name": "cellsam", "repository": "afermg/cellSAM", "status": "planned", "group": "segmentation", "note": "OCI branch exists but validation was incomplete; academic-only weights."},
+  {"name": "stardist", "repository": "afermg/stardist", "status": "planned", "group": "segmentation"},
+  {"name": "microsam", "repository": "afermg/micro-sam", "status": "planned", "group": "segmentation"},
+  {"name": "spotiflow", "repository": "afermg/spotiflow", "status": "planned", "group": "segmentation"},
+  {"name": "trackastra", "repository": "afermg/trackastra", "revision": "249f90401b045e1a15fffed76c5ab374b8fad173", "image": "trackastra", "status": "recipe", "group": "tracking"},
+  {"name": "ultrack", "repository": "afermg/ultrack", "status": "planned", "group": "tracking"},
+  {"name": "bioimageio", "repository": "afermg/nahual_bioimageio", "status": "planned", "group": "loaders"},
+  {"name": "baby", "repository": "afermg/baby", "revision": "00c926d4ae9c1d3e108bc3009e9e33b1d6f230eb", "image": "baby", "port": 5101, "protocol": "http", "status": "recipe", "group": "segmentation", "note": "BABY uses HTTP rather than the NNG setup/process protocol."},
+  {"name": "cellwhisperer", "repository": "afermg/CellWhisperer", "status": "planned", "group": "outside supported scope"}
+  ]
+}

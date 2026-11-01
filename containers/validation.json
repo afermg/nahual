@@ -1,0 +1,18 @@
+{
+  "date": "2026-11-01",
+  "scope": "CPU deployment smoke tests, not biological accuracy or GPU validation",
+  "guest": {"os": "Ubuntu 24.04", "architecture": "x86_64", "virtualization": "KVM", "podman": "4.9.3", "rootless": true, "nix_installed": false, "client_python": "3.12"},
+  "nahual_revision": "56aa3fe1c36fe891a933a76d05db6fca2c3673f1",
+  "recipe_outputs_evaluated": 15,
+  "final_cli_recheck": {"wheel_sha256": "7b9115df2f8055d0dc7b350853167893afb3f09a1fb00d09294ac2999d5c5353", "raw_report": "final-cli.json", "all_seven_passed": true, "legacy_gpu_hook_environment_verified": true, "images": "previously checksum-validated images; archives not reimported"},
+  "unit_tests": {"python_3_12": {"passed": 82, "skipped": 1}, "python_3_13": {"passed": 82, "skipped": 1}},
+  "models": [
+    {"name": "dinov2", "status": "pass", "revision": "39fe80f0d6e77609d63aab6923863f024e48d6f4", "archive_sha256": "dea6df40c40cb0dd71e9ef091b87e518e862c97949947b315c75c05a60dc545a", "shape": [1, 384], "dtype": "float32", "weights": "pretrained", "tcp": true, "ipc": true, "repeated_setup_on_both": true, "raw_report": "dinov2.json"},
+    {"name": "morphem", "status": "pass", "revision": "9b1bf63b16cc418e62ff78ed7293d295e59896ee", "archive_sha256": "31e35282dba291c40454eae8ef5344509b9124fee61275a96282146a00211685", "shape": [1, 768], "dtype": "float32", "weights": "pretrained", "tcp": true, "ipc": true, "repeated_setup_on_both": true, "raw_report": "morphem-retry.json"},
+    {"name": "openphenom", "status": "pass", "revision": "9b1bf63b16cc418e62ff78ed7293d295e59896ee", "archive_sha256": "31e35282dba291c40454eae8ef5344509b9124fee61275a96282146a00211685", "shape": [1, 384], "dtype": "float32", "weights": "pretrained", "tcp": true, "ipc": true, "repeated_setup_on_both": true, "raw_report": "vit.json"},
+    {"name": "subcell", "status": "pass", "revision": "e931c94e329367ae3b85a55ebeaa8564f41af1c2", "archive_sha256": "e5c21b819c27ca7d9454230bb0616797f0da9023b1f5e0966f49b0b62c677385", "shape": [1, 1536], "dtype": "float32", "weights": "pretrained", "tcp": true, "ipc": true, "repeated_setup_on_both": true, "raw_report": "subcell-retry.json"},
+    {"name": "cellpose", "status": "pass", "revision": "3cea282f0432a2e6c8d59d216b73cd5a779594ea", "archive_sha256": "5e1eacdd07de81c81347dbb7c69bd96c823d553901cd5646c3a2b163dc7c0945", "shape": [128, 128], "dtype": "uint16", "weights": "pretrained", "tcp": true, "ipc": true, "repeated_setup_on_both": true, "raw_report": "cellpose.json"},
+    {"name": "unidino", "status": "pass", "revision": "7f834883000299f66b892f5e59f35f632d6fac3c", "archive_sha256": "589da90a11559bc2907ef776f04d489be4292ae6945a50d927a18c32b581f876", "shape": [1, 768], "dtype": "float32", "weights": "random initialization; no licensed checkpoint downloaded", "tcp": true, "ipc": true, "repeated_setup_on_both": true, "raw_report": "next.json"},
+    {"name": "charm", "status": "pass", "revision": "364008aa427f958859baff47d7d3284f8952161d", "archive_sha256": "b8e53aec0151e18f8abeee5075f746246eb0ff63028543ce4b623a4cbea97568", "shape": [1, 10], "dtype": "float32", "weights": "not applicable; Pixel Intensity Statistics only", "tcp": true, "ipc": true, "repeated_setup_on_both": true, "raw_report": "next.json"}
+  ]
+}

@@ -12,6 +12,9 @@ dependencies = [
   "requests",
 ]
 
+[project.scripts]
+nahual-container = "nahual.containers:main"
+
 [project.optional-dependencies]
 appose = ["appose>=0.12.0,<0.13"]
 
