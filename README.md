@@ -30,7 +30,7 @@ Thus the goal of this tool is provide a way to deploy model(s) in one (or many) 
 
 ## Available models and tools
 
-All wraps are deployed with [Nix](https://nixos.org/). **Non-Nix users can also deploy pinned OCI archives with rootless Podman**, starting with the JUMP-lite models and Cellpose; see the [container guide](containers/README.md) for the supported subset, build/transfer instructions, and validation status. Most neural-model wraps run on GPU (`cuda:0` or `GPU:0`); CPU-only tools are identified in their table entry. Launch any of them with `nix run github:afermg/<repo> -- ipc:///tmp/<name>.ipc`. With `nahual >= 0.0.9` a single server can host multiple `setup()` calls — re-call setup with a new dict to swap models without restarting.
+Most wrappers are deployed with [Nix](https://nixos.org/). **Non-Nix users can also deploy Nix-backed OCI images with rootless Podman**, starting with the core JUMP-lite models, Cellpose, and BABY; see the [container guide](containers/README.md) for GHCR publication status, usage, and validation. Most neural-model wraps run on GPU (`cuda:0` or `GPU:0`); CPU-only tools are identified in their table entry. Launch separately hosted wrappers with `nix run github:afermg/<repo> -- ipc:///tmp/<name>.ipc`; in-repo apps list their own commands. With `nahual >= 0.0.9` a single server can host multiple `setup()` calls — re-call setup with a new dict to swap models without restarting.
 
 ### Embeddings / feature extraction
 
@@ -97,19 +97,21 @@ Listed here so users can find them, not as recommended building blocks.
 
 ### Without Nix: Podman
 
-Install this branch's wheel and obtain a model archive plus its SHA-256 from a
-trusted builder. No Nix installation or host Nix-store mount is needed:
+Install this branch's wheel and pull a versioned GHCR image. Nix runs offline
+**inside** the container; no host Nix installation or store mount is needed:
 
 ```bash
-nahual-container load cellpose cellpose.tar.gz --sha256 "$TRUSTED_SHA256"
+nahual-container pull cellpose
 nahual-container run cellpose --detach
 nahual-container smoke cellpose
 ```
 
 Existing Python clients use `tcp://127.0.0.1:5555`. See the
 [container guide](containers/README.md) for JUMP-lite models, Unix sockets,
-GPU opt-in, persistent caches, and the prioritized rollout. Images are not yet
-published to a registry; `run` never pulls or builds implicitly.
+GPU opt-in, persistent caches, and the prioritized rollout. See the
+[publication record](containers/publication.json) for uploaded images and public
+visibility. `run` never pulls or builds implicitly; archive transfer remains
+available.
 
 ### With Nix — Step 1: Deploy server
 `cd` to the model you want to deploy. In this case we will test the image embedding model DINOv2.
@@ -225,7 +227,7 @@ Any model requires a thin layer that communicates using [nng](https://github.com
 - Formalize supported packet formats: (e.g., numpy arrays, dictionary).
 - Document server-side API.
 - Integrate into the [aliby](github.com/afermg/aliby) pipelining framework, in a way that is agnostic to which model is being used.
-- Extend the [OCI/Podman rollout](containers/README.md) beyond the JUMP-lite models and Cellpose, and add image-registry distribution after license review.
+- Extend the [Nix-backed OCI/Podman rollout](containers/README.md) beyond the core JUMP-lite models, Cellpose, and BABY, with per-release validation and redistribution checks.
 
 ## Why nahual?
 In Mesoamerican folklore, a Nahual is a shaman able to transform into different animals.

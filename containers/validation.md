@@ -1,6 +1,10 @@
 # OCI validation snapshot — 2026-11-01
 
-## Freshly verified
+**Historical direct-exec archives.** These results do not validate the newer
+Nix-backed `nix1` images. See [the publication record](publication.json) and
+[Nix-backed validation](validation-nix1.md) for that release's actual status.
+
+## Verified in this snapshot
 
 An isolated **Ubuntu 24.04 x86-64 KVM VM**, with **rootless Podman 4.9.3**
 and a pip-installed Python 3.12 client, successfully deployed these archives.

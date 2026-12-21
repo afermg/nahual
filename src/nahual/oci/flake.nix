@@ -37,26 +37,29 @@
     inputs:
     let
       system = "x86_64-linux";
+      # One pinned image/Nix toolchain; model apps retain their own locked
+      # dependencies (including BABY's older nixpkgs).
+      pkgs = import inputs.dinov2.inputs.nixpkgs {
+        inherit system;
+        config.allowUnfree = true;
+      };
       mkImage =
         name: repository: upstream:
-        let
-          pkgs = import upstream.inputs.nixpkgs {
-            inherit system;
-            config.allowUnfree = true;
-          };
-          vitEntry = pkgs.writeShellScript "nahual-vit" ''
-            variant="''${1:-morphem}"
-            if [[ $# -gt 0 ]]; then shift; fi
-            case "$variant" in
-              morphem) exec ${upstream.apps.${system}.morphem.program} "$@" ;;
-              openphenom) exec ${upstream.apps.${system}.openphenom.program} "$@" ;;
-              *) echo "Expected morphem or openphenom" >&2; exit 2 ;;
-            esac
-          '';
-        in
         import ./image.nix {
           inherit pkgs name;
-          program = if name == "vit" then vitEntry else upstream.apps.${system}.default.program;
+          # Keep only the weight-free default app except for ViT's two named
+          # variants. Nix, not a model-specific shell dispatcher, selects apps.
+          apps =
+            if name == "baby" then
+              import ./baby.nix { inherit pkgs upstream system; }
+            else if name == "vit" then
+              {
+                inherit (upstream.apps.${system}) morphem openphenom;
+              }
+            else
+              {
+                default = upstream.apps.${system}.default;
+              };
           # uniDINO imports source.dino from its repository. Keep safe-path mode
           # while providing the required import root explicitly.
           pythonPath = if name == "unidino" then upstream.outPath else null;
@@ -72,13 +75,17 @@
               ]
             else if name == "baby" then
               [
+                "default"
                 "--port"
                 "5101"
                 "--njobs"
                 "1"
               ]
             else
-              [ "tcp://0.0.0.0:5555" ];
+              [
+                "default"
+                "tcp://0.0.0.0:5555"
+              ];
         };
     in
     {

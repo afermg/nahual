@@ -1,15 +1,21 @@
-# Podman / OCI deployment (without Nix on the user's machine)
+# Nix-backed OCI deployment with rootless Podman
 
-Nahual can serve isolated model environments using **rootless Podman on
-x86-64 Linux**. Images contain their complete runtime, including their private
-`/nix/store`; **the host needs neither Nix nor a mounted Nix store**. The client
-uses exactly the existing `dispatch_setup_process` API.
+Nahual serves isolated model environments using **rootless Podman on x86-64
+Linux**. Each image contains Nix, a registered private `/nix/store`, and an
+input-free flake selecting the pinned upstream applications. Its entrypoint
+uses **`nix run --offline` inside the container**: no runtime dependency builds,
+GitHub fetches, host Nix installation, daemon, or host store mounts are needed.
+Model setup can still download checkpoints into the persistent cache (and, for
+DINOv2, Torch Hub source code). An image digest pins the container bytes, **not**
+these external downloads or their future numerical outputs.
 
-This is archive-based distribution, not a published image registry. No
-`ghcr.io/...` images are implied. Obtain an archive **and its trusted SHA-256**
-from your builder, or use a Nix-equipped build machine as described below.
-Nix-built archives use the Docker archive format supported by Podman's OCI
-runtime. Docker compatibility is not newly validated by this change.
+GHCR image names are `ghcr.io/afermg/nahual-{dinov2,vit,subcell,cellpose,baby}`.
+MorphEM and OpenPhenom share `nahual-vit`; BABY retains its HTTP protocol.
+See [the publication record](publication.json) for actual upload, visibility,
+and test status; a recipe alone does not mean an image is published or public.
+The older direct-exec archives in [validation](validation.md) are a different
+runtime and do not validate this Nix-backed release. Docker execution has not
+been retested for this release.
 
 ## Non-Nix quick start
 
@@ -20,11 +26,9 @@ Podman (including subordinate UID/GID mappings); `podman info` should report
 ```bash
 python3 -m venv .venv
 . .venv/bin/activate
-pip install /path/to/nahual-0.0.11-py3-none-any.whl
+pip install --force-reinstall --no-cache-dir /path/to/nahual-0.0.11-py3-none-any.whl
 nahual-container list
-
-# Substitute the digest supplied by your trusted builder, not a guessed value.
-nahual-container load cellpose cellpose.tar.gz --sha256 "$TRUSTED_SHA256"
+nahual-container pull cellpose
 nahual-container run cellpose --detach
 nahual-container smoke cellpose
 podman logs nahual-cellpose
@@ -34,11 +38,22 @@ podman stop nahual-cellpose
 `python -m nahual.containers` is equivalent to `nahual-container`. The executable
 is new in this branch; an older PyPI installation does not contain it.
 
-Runtime commands never invoke Nix. `load` verifies the entire archive checksum,
-checks the upstream model's source/revision labels, and creates a local tag
-containing **both** the full model and Nahual protocol revisions. `run` uses
-`--pull=never` and does not silently fall back to a registry, a build, or Nix.
-OCI labels are descriptive, **not signatures**: use a trusted checksum channel.
+`pull` uses an explicit GHCR name and a tag containing the full model revision,
+protocol revision, and `-nix1` runtime suffix. It verifies source, protocol, and
+runtime labels. `run` uses `--pull=never`: pulls are explicit and the host never
+runs Nix. Versioned tags are not cryptographically immutable; use the registry
+manifest digests in the publication record when exact image bytes matter.
+OCI labels are descriptive, **not signatures**.
+
+Archives remain supported for offline transfer:
+
+```bash
+nahual-container load cellpose cellpose.tar.gz --sha256 "$TRUSTED_SHA256"
+```
+
+`load` checks the complete archive checksum and the same provenance labels before
+assigning the versioned GHCR tag locally. Old direct-exec archives are rejected
+by the runtime check; rebuild them with this recipe.
 All NNG image recipes also include and check a protocol revision label. BABY
 uses its separate HTTP protocol and does not carry a Nahual server revision
 label.
@@ -90,9 +105,28 @@ code: the image excludes them and the automatic smoke test explicitly uses
 own licensed checkpoint only after checking that license. Its untrained smoke
 test validates packaging and transport, not pretrained feature quality.
 
-BABY is an HTTP server, unlike the other NNG tools. Launch it with
-`nahual-container run baby --port 5101`; use the BABY client, not
-`dispatch_setup_process` or the automated NNG smoke command.
+BABY is an HTTP server, unlike the other NNG tools:
+
+```bash
+nahual-container pull baby
+nahual-container run baby --port 5101 --detach
+curl --fail http://127.0.0.1:5101/
+```
+
+Use the BABY client, not `dispatch_setup_process` or the NNG smoke command.
+The release validator below tests real HTTP model loading and repeated
+segmentation using `yeast-alcatras-brightfield-sCMOS-60x-1z`.
+
+Without the Python launcher, the images also run directly:
+
+```bash
+podman run --rm -p 127.0.0.1:5555:5555 ghcr.io/afermg/nahual-cellpose:nix1
+podman run --rm -p 127.0.0.1:5556:5555 ghcr.io/afermg/nahual-vit:nix1 openphenom tcp://0.0.0.0:5555
+```
+
+The `nix1` alias is a convenience tag, not an immutable pin. The launcher uses
+the full revision tag. To override an NNG image's command, supply the Nix app
+name (`default`, or `morphem`/`openphenom` for ViT) before the server address.
 
 ## Existing Python clients
 
@@ -181,17 +215,17 @@ weights without checking redistribution rights.
 
 ## Maintainers: build, transfer, test
 
-Only the **builder** needs Nix with flakes enabled. There is no Nix-in-Podman
-bootstrap on consumer machines. Start with the four archives for JUMP-lite and
-Cellpose, then the next catalogue entries:
+Only the **builder** needs Nix on its host. Nix inside each image launches the
+already-built applications, rather than bootstrapping dependencies on consumer
+machines. The generic runtime flake replaces model-specific shell dispatch.
+Start with the four images for JUMP-lite and Cellpose, plus BABY:
 
 ```bash
 nahual-container build dinov2 --output artifacts/dinov2.tar.gz
 nahual-container build morphem --output artifacts/vit.tar.gz
 nahual-container build subcell --output artifacts/subcell.tar.gz
 nahual-container build cellpose --output artifacts/cellpose.tar.gz
-nahual-container build unidino --output artifacts/unidino.tar.gz
-nahual-container build charm --output artifacts/charm.tar.gz
+nahual-container build baby --output artifacts/baby.tar.gz
 ```
 
 `build` refuses overwrites, writes a `.sha256` sidecar, and prints JSON provenance.
@@ -201,8 +235,52 @@ its `nahual-flake` input (0.0.11). No upstream checkout/lock is modified. This
 fixes, in particular, SubCell's earlier single-setup responder. Source and
 protocol labels come from the locked input revisions, not an overridden root
 flake's possibly missing `self.rev`. Tests enforce agreement between the lock
-and catalogue. All runtime closures travel in the archive, not as host
-dependencies.
+and catalogue. A shared pinned Nix/image toolchain packages the upstream apps.
+BABY reuses its locked upstream package with a fixed-hash official TensorFlow
+2.13.0 wheel, managed by Nixpkgs' binary recipe, instead of a multi-hour
+TensorFlow/NCCL/MPI source build. The wheel keeps the upstream TensorFlow version;
+no pip installation happens at startup. ImageIO's optional codec build-time
+tests are disabled to avoid a CUDA OpenCV rebuild; its runtime is unchanged,
+and BABY is validated end-to-end over HTTP. Other images retain their upstream
+application dependencies. The complete runtime closures and their Nix database travel
+inside the image, not as host dependencies.
+
+### Validate and publish
+
+After loading built archives, or pulling published revision tags, test all six
+model variants (five images) using rootless Podman:
+
+```bash
+python scripts/validate-oci-local.py --results artifacts/local-results.json
+```
+
+NNG checks cover TCP, IPC, and repeated setup/inference. BABY checks HTTP model
+loading and repeated segmentation on one session. Only uniquely named test
+containers and volumes are removed. CPU smoke tests are not GPU validation or
+accuracy benchmarks. Do not infer current results from earlier validation logs.
+
+For publication, authenticate without putting a token on the command line:
+
+```bash
+gh auth token | podman login ghcr.io --username afermg --password-stdin
+# Repeat for each validated image; REF is the full tag printed by build.
+podman push --digestfile artifacts/image.digest "$REF"
+```
+
+Preserve upstream notices and check redistribution rights for bundled runtime
+dependencies before uploading. Checkpoints downloaded during tests live in
+volumes and are **not committed into the images**. This is not blanket permission
+to redistribute model weights. Newly created GHCR packages default to private;
+change each package's visibility in GitHub's package settings to public, then
+verify an anonymous pull using an empty authentication file. Visibility is not
+changed merely by linking a public source repository.
+
+```bash
+AUTHFILE=$(mktemp)
+printf '{"auths":{}}\n' > "$AUTHFILE"
+podman pull --authfile "$AUTHFILE" "$REF"
+rm -- "$AUTHFILE"
+```
 
 Build the client wheel with `uv build --wheel`. On a **disposable Ubuntu VM**
 with SSH access, install `podman` and `python3-venv`, configure a rootless user,

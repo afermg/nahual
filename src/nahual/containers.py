@@ -1,4 +1,4 @@
-"""Rootless Podman deployment; Nix is needed only by the archive builder.
+"""Rootless Podman deployment; Nix runs inside each self-contained image.
 
 Run ``python -m nahual.containers --help`` or ``nahual-container --help``.
 No container engine, daemon, or model is imported/started at import time.
@@ -46,11 +46,11 @@ def require_recipe(model: dict) -> None:
 
 
 def image_reference(model: dict) -> str:
-    # Never resolve a short name through the user's default registry. Use the
-    # entire model and protocol revisions: neither update can collide locally.
+    # Explicit registry and full model/protocol pins; the runtime suffix keeps
+    # the Nix-backed images distinct from the earlier direct-exec archives.
     return (
-        f"localhost/nahual/{model['image']}:"
-        f"{model['revision']}-{model['nahual_revision']}"
+        f"ghcr.io/afermg/nahual-{model['image']}:"
+        f"{model['revision']}-{model['nahual_revision']}-nix1"
     )
 
 
@@ -117,8 +117,28 @@ def load_archive(model: dict, archive: Path, sha256: str) -> None:
         raise ValueError("Archive SHA-256 mismatch; refusing to load it.")
     subprocess.run(["podman", "load", "--input", str(archive.resolve())], check=True)
     source = f"localhost/nahual/{model['image']}:local"
+    verify_image(model, source)
+    subprocess.run(["podman", "tag", source, image_reference(model)], check=True)
+
+
+def pull_image(model: dict) -> None:
+    """Pull a versioned GHCR image and check its model, protocol, and runtime."""
+    require_recipe(model)
+    reference = image_reference(model)
+    subprocess.run(["podman", "pull", reference], check=True)
+    verify_image(model, reference)
+
+
+def verify_image(model: dict, reference: str) -> None:
     result = subprocess.run(
-        ["podman", "image", "inspect", "--format", "{{json .Config.Labels}}", source],
+        [
+            "podman",
+            "image",
+            "inspect",
+            "--format",
+            "{{json .Config.Labels}}",
+            reference,
+        ],
         check=True,
         capture_output=True,
         text=True,
@@ -129,17 +149,16 @@ def load_archive(model: dict, archive: Path, sha256: str) -> None:
         or labels.get("org.opencontainers.image.source")
         != f"https://github.com/{model['repository']}"
     ):
-        raise ValueError(
-            "Archive source/revision labels do not match the catalogue pin."
-        )
+        raise ValueError("Image source/revision labels do not match the catalogue pin.")
     if (
         model.get("protocol", "nng") == "nng"
         and labels.get("org.nahual.protocol.revision") != model["nahual_revision"]
     ):
         raise ValueError(
-            "Archive Nahual protocol label does not match the catalogue pin."
+            "Image Nahual protocol label does not match the catalogue pin."
         )
-    subprocess.run(["podman", "tag", source, image_reference(model)], check=True)
+    if labels.get("org.nahual.runtime") != "nix-offline-v1":
+        raise ValueError("Image does not use the expected offline Nix runtime.")
 
 
 def run_command(
@@ -211,8 +230,8 @@ def run_command(
             )
         command += ["--volume", f"{directory}:/models:ro,Z"]
     command.append(image_reference(model))
-    command.extend(model.get("command", []))
     if model.get("protocol", "nng") == "nng":
+        command.extend(model.get("command", ["default"]))
         command.append(address)
     return command
 
@@ -309,8 +328,10 @@ def main(argv: list[str] | None = None) -> int:
     load.add_argument("model")
     load.add_argument("archive", type=Path)
     load.add_argument("--sha256", required=True)
+    pull = actions.add_parser("pull", help="Pull a pinned image from GHCR")
+    pull.add_argument("model")
     run = actions.add_parser(
-        "run", help="Run a previously loaded image using rootless Podman"
+        "run", help="Run a pulled or loaded image using rootless Podman"
     )
     run.add_argument("model")
     run.add_argument("--port", type=int, default=5555)
@@ -358,6 +379,8 @@ def main(argv: list[str] | None = None) -> int:
                 build_archive(model, args.output)
             elif args.action == "load":
                 load_archive(model, args.archive, args.sha256)
+            elif args.action == "pull":
+                pull_image(model)
             elif args.action == "smoke":
                 if not model.get("smoke"):
                     raise ValueError(
@@ -375,6 +398,9 @@ def main(argv: list[str] | None = None) -> int:
                 if args.dry_run:
                     print(shlex.join(command))
                 else:
+                    # A failed provenance check after a registry pull must not
+                    # leave an unchecked tag that a later run can execute.
+                    verify_image(model, image_reference(model))
                     os.execvp(command[0], command)
     except (ValueError, OSError, RuntimeError, subprocess.CalledProcessError) as error:
         print(f"nahual-container: {error}", file=sys.stderr)

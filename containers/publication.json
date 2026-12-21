@@ -1,0 +1,1266 @@
+{
+  "recorded_at": "2026-11-02T16:52:04.514306+00:00",
+  "public_verified_at": "2026-11-04T05:57:48.928581+00:00",
+  "public_verification": "GitHub settings and API report public; credential-free urllib token, revision-tag manifest, nix1 manifest, digest manifest and config-blob GETs passed for all five images. No cookies, netrc, proxy or credential helpers used.",
+  "runtime": "nix-offline-v1",
+  "architecture": "linux/amd64",
+  "scope": "CPU deployment/inference smoke tests, not model accuracy or numerical equivalence",
+  "not_validated": [
+    "GPU/CDI execution",
+    "Docker execution",
+    "SELinux",
+    "macOS/Windows host clients"
+  ],
+  "recipe_sha256": {
+    "src/nahual/oci/image.nix": "d8e377390962783f0ae7c096eaac30f99c58ae4955afb51ec6ba091300904ed8",
+    "src/nahual/oci/flake.nix": "4f2ab2af6d824c151c2546b2cd5225c3b9948c85a42a9a5484674af9f9906443",
+    "src/nahual/oci/baby.nix": "23d2ea424f83baadc0ab42120edbb2ded118de010d8308c97c7789991b95f49a",
+    "src/nahual/oci/flake.lock": "d63eed9f24ca4eb88bfa6f666ecee5cd86165afa7480e76bc4f482daef30c901",
+    "src/nahual/container_models.json": "57dca057cc6645fa935f794a88f0bbb9328e27544612b4069154ef12255f8d03"
+  },
+  "client_wheel": {
+    "name": "nahual-0.0.11-py3-none-any.whl",
+    "sha256": "20d555cf2748315c00613ddeb9945c93ca10785b0e3e2a1334dfe68c0f9a9474"
+  },
+  "checks": {
+    "python": "3.12",
+    "unit_tests_passed": 98,
+    "unit_tests_skipped": 1,
+    "nix_image_outputs_evaluated": 15
+  },
+  "baby_backend": {
+    "tensorflow_version": "2.13.0",
+    "distribution": "official PyPI wheel packaged by locked Nixpkgs binary recipe",
+    "wheel_sha256": "19ee67901702b26787ad685cca65730c163c101c0c2f238a2584d714e0fa8c25",
+    "imageio_optional_codec_tests": "disabled at build time; runtime package unchanged; HTTP segmentation tested"
+  },
+  "images": [
+    {
+      "image": "dinov2",
+      "models": [
+        "dinov2"
+      ],
+      "reference": "ghcr.io/afermg/nahual-dinov2:39fe80f0d6e77609d63aab6923863f024e48d6f4-56aa3fe1c36fe891a933a76d05db6fca2c3673f1-nix1",
+      "status": "published-public",
+      "digest": "sha256:0fa72749ae6bfefae3122d6070e8eb9be575b74ba8a1b9ea067e924d59a12460",
+      "alias": "ghcr.io/afermg/nahual-dinov2:nix1",
+      "archive_bytes": 4570923837,
+      "archive_sha256": "f12a4826132b00237e68d8e71a6ef80076d9935ade5cce10b14948fb4cd7c3b4",
+      "image_id": "cd46d56fb66d6a485928d935f169fa5bbf8c4f3d9e54ad3c6a96e33f606c9668",
+      "package_url": "https://github.com/users/afermg/packages/container/package/nahual-dinov2",
+      "visibility": "public",
+      "anonymous_manifest_access": {
+        "success": true,
+        "token_http_status": 200,
+        "manifest_http_status": 200,
+        "config_blob_http_status": 200
+      },
+      "public": true,
+      "validation": {
+        "before_push": {
+          "host": {
+            "os": "linux",
+            "arch": "amd64",
+            "rootless": true
+          },
+          "podman_version": "5.8.8",
+          "models": [
+            {
+              "model": "dinov2",
+              "status": "pass",
+              "revision": "39fe80f0d6e77609d63aab6923863f024e48d6f4",
+              "nahual_revision": "56aa3fe1c36fe891a933a76d05db6fca2c3673f1",
+              "transports": {
+                "tcp": [
+                  {
+                    "model": "dinov2",
+                    "setup": {
+                      "device": "cpu",
+                      "repo_or_dir": "facebookresearch/dinov2",
+                      "model_name": "dinov2_vits14"
+                    },
+                    "shape": [
+                      1,
+                      384
+                    ],
+                    "dtype": "float32",
+                    "finite": true,
+                    "weights": "pretrained"
+                  },
+                  {
+                    "model": "dinov2",
+                    "setup": {
+                      "device": "cpu",
+                      "repo_or_dir": "facebookresearch/dinov2",
+                      "model_name": "dinov2_vits14"
+                    },
+                    "shape": [
+                      1,
+                      384
+                    ],
+                    "dtype": "float32",
+                    "finite": true,
+                    "weights": "pretrained"
+                  }
+                ],
+                "ipc": [
+                  {
+                    "model": "dinov2",
+                    "setup": {
+                      "device": "cpu",
+                      "repo_or_dir": "facebookresearch/dinov2",
+                      "model_name": "dinov2_vits14"
+                    },
+                    "shape": [
+                      1,
+                      384
+                    ],
+                    "dtype": "float32",
+                    "finite": true,
+                    "weights": "pretrained"
+                  },
+                  {
+                    "model": "dinov2",
+                    "setup": {
+                      "device": "cpu",
+                      "repo_or_dir": "facebookresearch/dinov2",
+                      "model_name": "dinov2_vits14"
+                    },
+                    "shape": [
+                      1,
+                      384
+                    ],
+                    "dtype": "float32",
+                    "finite": true,
+                    "weights": "pretrained"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "after_pull": {
+          "host": {
+            "os": "linux",
+            "arch": "amd64",
+            "rootless": true
+          },
+          "podman_version": "5.8.8",
+          "models": [
+            {
+              "model": "dinov2",
+              "status": "pass",
+              "revision": "39fe80f0d6e77609d63aab6923863f024e48d6f4",
+              "nahual_revision": "56aa3fe1c36fe891a933a76d05db6fca2c3673f1",
+              "transports": {
+                "tcp": [
+                  {
+                    "model": "dinov2",
+                    "setup": {
+                      "device": "cpu",
+                      "repo_or_dir": "facebookresearch/dinov2",
+                      "model_name": "dinov2_vits14"
+                    },
+                    "shape": [
+                      1,
+                      384
+                    ],
+                    "dtype": "float32",
+                    "finite": true,
+                    "weights": "pretrained"
+                  },
+                  {
+                    "model": "dinov2",
+                    "setup": {
+                      "device": "cpu",
+                      "repo_or_dir": "facebookresearch/dinov2",
+                      "model_name": "dinov2_vits14"
+                    },
+                    "shape": [
+                      1,
+                      384
+                    ],
+                    "dtype": "float32",
+                    "finite": true,
+                    "weights": "pretrained"
+                  }
+                ],
+                "ipc": [
+                  {
+                    "model": "dinov2",
+                    "setup": {
+                      "device": "cpu",
+                      "repo_or_dir": "facebookresearch/dinov2",
+                      "model_name": "dinov2_vits14"
+                    },
+                    "shape": [
+                      1,
+                      384
+                    ],
+                    "dtype": "float32",
+                    "finite": true,
+                    "weights": "pretrained"
+                  },
+                  {
+                    "model": "dinov2",
+                    "setup": {
+                      "device": "cpu",
+                      "repo_or_dir": "facebookresearch/dinov2",
+                      "model_name": "dinov2_vits14"
+                    },
+                    "shape": [
+                      1,
+                      384
+                    ],
+                    "dtype": "float32",
+                    "finite": true,
+                    "weights": "pretrained"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "image": "vit",
+      "models": [
+        "morphem",
+        "openphenom"
+      ],
+      "reference": "ghcr.io/afermg/nahual-vit:9b1bf63b16cc418e62ff78ed7293d295e59896ee-56aa3fe1c36fe891a933a76d05db6fca2c3673f1-nix1",
+      "status": "published-public",
+      "digest": "sha256:b158129658439b98cc56d43ba77b1a9dd5d06c98d1d5a4af11210f9128af2cf0",
+      "alias": "ghcr.io/afermg/nahual-vit:nix1",
+      "archive_bytes": 4507718304,
+      "archive_sha256": "0ef7c6125a465ef67d050df10b780349cb766a27d196eb97e0ea95087c85348a",
+      "image_id": "200647c39a37236e79e36e865dc9f3c5ba11d83ef88e6370a434e4e72f702e0e",
+      "package_url": "https://github.com/users/afermg/packages/container/package/nahual-vit",
+      "visibility": "public",
+      "anonymous_manifest_access": {
+        "success": true,
+        "token_http_status": 200,
+        "manifest_http_status": 200,
+        "config_blob_http_status": 200
+      },
+      "public": true,
+      "validation": {
+        "before_push": {
+          "host": {
+            "os": "linux",
+            "arch": "amd64",
+            "rootless": true
+          },
+          "podman_version": "5.8.8",
+          "models": [
+            {
+              "model": "morphem",
+              "status": "pass",
+              "revision": "9b1bf63b16cc418e62ff78ed7293d295e59896ee",
+              "nahual_revision": "56aa3fe1c36fe891a933a76d05db6fca2c3673f1",
+              "transports": {
+                "tcp": [
+                  {
+                    "model": "morphem",
+                    "setup": {
+                      "setup": {
+                        "trust_remote_code": "True",
+                        "dtype": "auto",
+                        "device": "cpu"
+                      },
+                      "execution": {
+                        "expected_channels": "None",
+                        "expected_yx": "16"
+                      }
+                    },
+                    "shape": [
+                      1,
+                      768
+                    ],
+                    "dtype": "float32",
+                    "finite": true,
+                    "weights": "pretrained"
+                  },
+                  {
+                    "model": "morphem",
+                    "setup": {
+                      "setup": {
+                        "trust_remote_code": "True",
+                        "dtype": "auto",
+                        "device": "cpu"
+                      },
+                      "execution": {
+                        "expected_channels": "None",
+                        "expected_yx": "16"
+                      }
+                    },
+                    "shape": [
+                      1,
+                      768
+                    ],
+                    "dtype": "float32",
+                    "finite": true,
+                    "weights": "pretrained"
+                  }
+                ],
+                "ipc": [
+                  {
+                    "model": "morphem",
+                    "setup": {
+                      "setup": {
+                        "trust_remote_code": "True",
+                        "dtype": "auto",
+                        "device": "cpu"
+                      },
+                      "execution": {
+                        "expected_channels": "None",
+                        "expected_yx": "16"
+                      }
+                    },
+                    "shape": [
+                      1,
+                      768
+                    ],
+                    "dtype": "float32",
+                    "finite": true,
+                    "weights": "pretrained"
+                  },
+                  {
+                    "model": "morphem",
+                    "setup": {
+                      "setup": {
+                        "trust_remote_code": "True",
+                        "dtype": "auto",
+                        "device": "cpu"
+                      },
+                      "execution": {
+                        "expected_channels": "None",
+                        "expected_yx": "16"
+                      }
+                    },
+                    "shape": [
+                      1,
+                      768
+                    ],
+                    "dtype": "float32",
+                    "finite": true,
+                    "weights": "pretrained"
+                  }
+                ]
+              }
+            },
+            {
+              "model": "openphenom",
+              "status": "pass",
+              "revision": "9b1bf63b16cc418e62ff78ed7293d295e59896ee",
+              "nahual_revision": "56aa3fe1c36fe891a933a76d05db6fca2c3673f1",
+              "transports": {
+                "tcp": [
+                  {
+                    "model": "openphenom",
+                    "setup": {
+                      "setup": {
+                        "trust_remote_code": "True",
+                        "dtype": "auto",
+                        "device": "cpu"
+                      },
+                      "execution": {
+                        "expected_channels": "None",
+                        "expected_yx": "16"
+                      }
+                    },
+                    "shape": [
+                      1,
+                      384
+                    ],
+                    "dtype": "float32",
+                    "finite": true,
+                    "weights": "pretrained"
+                  },
+                  {
+                    "model": "openphenom",
+                    "setup": {
+                      "setup": {
+                        "trust_remote_code": "True",
+                        "dtype": "auto",
+                        "device": "cpu"
+                      },
+                      "execution": {
+                        "expected_channels": "None",
+                        "expected_yx": "16"
+                      }
+                    },
+                    "shape": [
+                      1,
+                      384
+                    ],
+                    "dtype": "float32",
+                    "finite": true,
+                    "weights": "pretrained"
+                  }
+                ],
+                "ipc": [
+                  {
+                    "model": "openphenom",
+                    "setup": {
+                      "setup": {
+                        "trust_remote_code": "True",
+                        "dtype": "auto",
+                        "device": "cpu"
+                      },
+                      "execution": {
+                        "expected_channels": "None",
+                        "expected_yx": "16"
+                      }
+                    },
+                    "shape": [
+                      1,
+                      384
+                    ],
+                    "dtype": "float32",
+                    "finite": true,
+                    "weights": "pretrained"
+                  },
+                  {
+                    "model": "openphenom",
+                    "setup": {
+                      "setup": {
+                        "trust_remote_code": "True",
+                        "dtype": "auto",
+                        "device": "cpu"
+                      },
+                      "execution": {
+                        "expected_channels": "None",
+                        "expected_yx": "16"
+                      }
+                    },
+                    "shape": [
+                      1,
+                      384
+                    ],
+                    "dtype": "float32",
+                    "finite": true,
+                    "weights": "pretrained"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "after_pull": {
+          "host": {
+            "os": "linux",
+            "arch": "amd64",
+            "rootless": true
+          },
+          "podman_version": "5.8.8",
+          "models": [
+            {
+              "model": "morphem",
+              "status": "pass",
+              "revision": "9b1bf63b16cc418e62ff78ed7293d295e59896ee",
+              "nahual_revision": "56aa3fe1c36fe891a933a76d05db6fca2c3673f1",
+              "transports": {
+                "tcp": [
+                  {
+                    "model": "morphem",
+                    "setup": {
+                      "setup": {
+                        "trust_remote_code": "True",
+                        "dtype": "auto",
+                        "device": "cpu"
+                      },
+                      "execution": {
+                        "expected_channels": "None",
+                        "expected_yx": "16"
+                      }
+                    },
+                    "shape": [
+                      1,
+                      768
+                    ],
+                    "dtype": "float32",
+                    "finite": true,
+                    "weights": "pretrained"
+                  },
+                  {
+                    "model": "morphem",
+                    "setup": {
+                      "setup": {
+                        "trust_remote_code": "True",
+                        "dtype": "auto",
+                        "device": "cpu"
+                      },
+                      "execution": {
+                        "expected_channels": "None",
+                        "expected_yx": "16"
+                      }
+                    },
+                    "shape": [
+                      1,
+                      768
+                    ],
+                    "dtype": "float32",
+                    "finite": true,
+                    "weights": "pretrained"
+                  }
+                ],
+                "ipc": [
+                  {
+                    "model": "morphem",
+                    "setup": {
+                      "setup": {
+                        "trust_remote_code": "True",
+                        "dtype": "auto",
+                        "device": "cpu"
+                      },
+                      "execution": {
+                        "expected_channels": "None",
+                        "expected_yx": "16"
+                      }
+                    },
+                    "shape": [
+                      1,
+                      768
+                    ],
+                    "dtype": "float32",
+                    "finite": true,
+                    "weights": "pretrained"
+                  },
+                  {
+                    "model": "morphem",
+                    "setup": {
+                      "setup": {
+                        "trust_remote_code": "True",
+                        "dtype": "auto",
+                        "device": "cpu"
+                      },
+                      "execution": {
+                        "expected_channels": "None",
+                        "expected_yx": "16"
+                      }
+                    },
+                    "shape": [
+                      1,
+                      768
+                    ],
+                    "dtype": "float32",
+                    "finite": true,
+                    "weights": "pretrained"
+                  }
+                ]
+              }
+            },
+            {
+              "model": "openphenom",
+              "status": "pass",
+              "revision": "9b1bf63b16cc418e62ff78ed7293d295e59896ee",
+              "nahual_revision": "56aa3fe1c36fe891a933a76d05db6fca2c3673f1",
+              "transports": {
+                "tcp": [
+                  {
+                    "model": "openphenom",
+                    "setup": {
+                      "setup": {
+                        "trust_remote_code": "True",
+                        "dtype": "auto",
+                        "device": "cpu"
+                      },
+                      "execution": {
+                        "expected_channels": "None",
+                        "expected_yx": "16"
+                      }
+                    },
+                    "shape": [
+                      1,
+                      384
+                    ],
+                    "dtype": "float32",
+                    "finite": true,
+                    "weights": "pretrained"
+                  },
+                  {
+                    "model": "openphenom",
+                    "setup": {
+                      "setup": {
+                        "trust_remote_code": "True",
+                        "dtype": "auto",
+                        "device": "cpu"
+                      },
+                      "execution": {
+                        "expected_channels": "None",
+                        "expected_yx": "16"
+                      }
+                    },
+                    "shape": [
+                      1,
+                      384
+                    ],
+                    "dtype": "float32",
+                    "finite": true,
+                    "weights": "pretrained"
+                  }
+                ],
+                "ipc": [
+                  {
+                    "model": "openphenom",
+                    "setup": {
+                      "setup": {
+                        "trust_remote_code": "True",
+                        "dtype": "auto",
+                        "device": "cpu"
+                      },
+                      "execution": {
+                        "expected_channels": "None",
+                        "expected_yx": "16"
+                      }
+                    },
+                    "shape": [
+                      1,
+                      384
+                    ],
+                    "dtype": "float32",
+                    "finite": true,
+                    "weights": "pretrained"
+                  },
+                  {
+                    "model": "openphenom",
+                    "setup": {
+                      "setup": {
+                        "trust_remote_code": "True",
+                        "dtype": "auto",
+                        "device": "cpu"
+                      },
+                      "execution": {
+                        "expected_channels": "None",
+                        "expected_yx": "16"
+                      }
+                    },
+                    "shape": [
+                      1,
+                      384
+                    ],
+                    "dtype": "float32",
+                    "finite": true,
+                    "weights": "pretrained"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "image": "subcell",
+      "models": [
+        "subcell"
+      ],
+      "reference": "ghcr.io/afermg/nahual-subcell:e931c94e329367ae3b85a55ebeaa8564f41af1c2-56aa3fe1c36fe891a933a76d05db6fca2c3673f1-nix1",
+      "status": "published-public",
+      "digest": "sha256:81ad47984cda43fcbdbfab15a3aec1b22e18a4b0353afb6fe3485459492e2e55",
+      "alias": "ghcr.io/afermg/nahual-subcell:nix1",
+      "archive_bytes": 3759129460,
+      "archive_sha256": "d240dc4fe4b7156fa5aeb6fd31404405fdb0a5498e87a0b405b5219c0f69da41",
+      "image_id": "d27413d3662ae04f43595a6eac1732b927db98be9d6ed2980cd6435ab2fa7c43",
+      "package_url": "https://github.com/users/afermg/packages/container/package/nahual-subcell",
+      "visibility": "public",
+      "anonymous_manifest_access": {
+        "success": true,
+        "token_http_status": 200,
+        "manifest_http_status": 200,
+        "config_blob_http_status": 200
+      },
+      "public": true,
+      "validation": {
+        "before_push": {
+          "host": {
+            "os": "linux",
+            "arch": "amd64",
+            "rootless": true
+          },
+          "podman_version": "5.8.8",
+          "models": [
+            {
+              "model": "subcell",
+              "status": "pass",
+              "revision": "e931c94e329367ae3b85a55ebeaa8564f41af1c2",
+              "nahual_revision": "56aa3fe1c36fe891a933a76d05db6fca2c3673f1",
+              "transports": {
+                "tcp": [
+                  {
+                    "model": "subcell",
+                    "setup": {
+                      "setup": {
+                        "model_type": "mae_contrast_supcon_model",
+                        "model_channels": "rybg",
+                        "device": "cpu"
+                      },
+                      "execution": {
+                        "expected_nchannels": "4",
+                        "expected_yx": "16"
+                      }
+                    },
+                    "shape": [
+                      1,
+                      1536
+                    ],
+                    "dtype": "float32",
+                    "finite": true,
+                    "weights": "pretrained"
+                  },
+                  {
+                    "model": "subcell",
+                    "setup": {
+                      "setup": {
+                        "model_type": "mae_contrast_supcon_model",
+                        "model_channels": "rybg",
+                        "device": "cpu"
+                      },
+                      "execution": {
+                        "expected_nchannels": "4",
+                        "expected_yx": "16"
+                      }
+                    },
+                    "shape": [
+                      1,
+                      1536
+                    ],
+                    "dtype": "float32",
+                    "finite": true,
+                    "weights": "pretrained"
+                  }
+                ],
+                "ipc": [
+                  {
+                    "model": "subcell",
+                    "setup": {
+                      "setup": {
+                        "model_type": "mae_contrast_supcon_model",
+                        "model_channels": "rybg",
+                        "device": "cpu"
+                      },
+                      "execution": {
+                        "expected_nchannels": "4",
+                        "expected_yx": "16"
+                      }
+                    },
+                    "shape": [
+                      1,
+                      1536
+                    ],
+                    "dtype": "float32",
+                    "finite": true,
+                    "weights": "pretrained"
+                  },
+                  {
+                    "model": "subcell",
+                    "setup": {
+                      "setup": {
+                        "model_type": "mae_contrast_supcon_model",
+                        "model_channels": "rybg",
+                        "device": "cpu"
+                      },
+                      "execution": {
+                        "expected_nchannels": "4",
+                        "expected_yx": "16"
+                      }
+                    },
+                    "shape": [
+                      1,
+                      1536
+                    ],
+                    "dtype": "float32",
+                    "finite": true,
+                    "weights": "pretrained"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "after_pull": {
+          "host": {
+            "os": "linux",
+            "arch": "amd64",
+            "rootless": true
+          },
+          "podman_version": "5.8.8",
+          "models": [
+            {
+              "model": "subcell",
+              "status": "pass",
+              "revision": "e931c94e329367ae3b85a55ebeaa8564f41af1c2",
+              "nahual_revision": "56aa3fe1c36fe891a933a76d05db6fca2c3673f1",
+              "transports": {
+                "tcp": [
+                  {
+                    "model": "subcell",
+                    "setup": {
+                      "setup": {
+                        "model_type": "mae_contrast_supcon_model",
+                        "model_channels": "rybg",
+                        "device": "cpu"
+                      },
+                      "execution": {
+                        "expected_nchannels": "4",
+                        "expected_yx": "16"
+                      }
+                    },
+                    "shape": [
+                      1,
+                      1536
+                    ],
+                    "dtype": "float32",
+                    "finite": true,
+                    "weights": "pretrained"
+                  },
+                  {
+                    "model": "subcell",
+                    "setup": {
+                      "setup": {
+                        "model_type": "mae_contrast_supcon_model",
+                        "model_channels": "rybg",
+                        "device": "cpu"
+                      },
+                      "execution": {
+                        "expected_nchannels": "4",
+                        "expected_yx": "16"
+                      }
+                    },
+                    "shape": [
+                      1,
+                      1536
+                    ],
+                    "dtype": "float32",
+                    "finite": true,
+                    "weights": "pretrained"
+                  }
+                ],
+                "ipc": [
+                  {
+                    "model": "subcell",
+                    "setup": {
+                      "setup": {
+                        "model_type": "mae_contrast_supcon_model",
+                        "model_channels": "rybg",
+                        "device": "cpu"
+                      },
+                      "execution": {
+                        "expected_nchannels": "4",
+                        "expected_yx": "16"
+                      }
+                    },
+                    "shape": [
+                      1,
+                      1536
+                    ],
+                    "dtype": "float32",
+                    "finite": true,
+                    "weights": "pretrained"
+                  },
+                  {
+                    "model": "subcell",
+                    "setup": {
+                      "setup": {
+                        "model_type": "mae_contrast_supcon_model",
+                        "model_channels": "rybg",
+                        "device": "cpu"
+                      },
+                      "execution": {
+                        "expected_nchannels": "4",
+                        "expected_yx": "16"
+                      }
+                    },
+                    "shape": [
+                      1,
+                      1536
+                    ],
+                    "dtype": "float32",
+                    "finite": true,
+                    "weights": "pretrained"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "image": "cellpose",
+      "models": [
+        "cellpose"
+      ],
+      "reference": "ghcr.io/afermg/nahual-cellpose:3cea282f0432a2e6c8d59d216b73cd5a779594ea-56aa3fe1c36fe891a933a76d05db6fca2c3673f1-nix1",
+      "status": "published-public",
+      "digest": "sha256:cb8f35601210da09637a94ee50ed6a96ac6dad84e239429552cf99ffb97f1c6e",
+      "alias": "ghcr.io/afermg/nahual-cellpose:nix1",
+      "archive_bytes": 5203385548,
+      "archive_sha256": "1c7fc857a323ea8d150a2e75adfc274aa919d1182ccd65006a81dcf7713db2ef",
+      "image_id": "76febdbcdc0973c34ce29f0c6635ffe8d37de08fa83b67bbefbc3083feba4027",
+      "package_url": "https://github.com/users/afermg/packages/container/package/nahual-cellpose",
+      "visibility": "public",
+      "anonymous_manifest_access": {
+        "success": true,
+        "token_http_status": 200,
+        "manifest_http_status": 200,
+        "config_blob_http_status": 200
+      },
+      "public": true,
+      "validation": {
+        "before_push": {
+          "host": {
+            "os": "linux",
+            "arch": "amd64",
+            "rootless": true
+          },
+          "podman_version": "5.8.8",
+          "models": [
+            {
+              "model": "cellpose",
+              "status": "pass",
+              "revision": "3cea282f0432a2e6c8d59d216b73cd5a779594ea",
+              "nahual_revision": "56aa3fe1c36fe891a933a76d05db6fca2c3673f1",
+              "transports": {
+                "tcp": [
+                  {
+                    "model": "cellpose",
+                    "setup": {
+                      "setup": {
+                        "device": "cpu",
+                        "gpu": "False"
+                      },
+                      "execution": {
+                        "return_2d": "True",
+                        "z_axis": "0",
+                        "stitch_threshold": "0.1"
+                      }
+                    },
+                    "shape": [
+                      128,
+                      128
+                    ],
+                    "dtype": "uint16",
+                    "finite": true,
+                    "weights": "pretrained"
+                  },
+                  {
+                    "model": "cellpose",
+                    "setup": {
+                      "setup": {
+                        "device": "cpu",
+                        "gpu": "False"
+                      },
+                      "execution": {
+                        "return_2d": "True",
+                        "z_axis": "0",
+                        "stitch_threshold": "0.1"
+                      }
+                    },
+                    "shape": [
+                      128,
+                      128
+                    ],
+                    "dtype": "uint16",
+                    "finite": true,
+                    "weights": "pretrained"
+                  }
+                ],
+                "ipc": [
+                  {
+                    "model": "cellpose",
+                    "setup": {
+                      "setup": {
+                        "device": "cpu",
+                        "gpu": "False"
+                      },
+                      "execution": {
+                        "return_2d": "True",
+                        "z_axis": "0",
+                        "stitch_threshold": "0.1"
+                      }
+                    },
+                    "shape": [
+                      128,
+                      128
+                    ],
+                    "dtype": "uint16",
+                    "finite": true,
+                    "weights": "pretrained"
+                  },
+                  {
+                    "model": "cellpose",
+                    "setup": {
+                      "setup": {
+                        "device": "cpu",
+                        "gpu": "False"
+                      },
+                      "execution": {
+                        "return_2d": "True",
+                        "z_axis": "0",
+                        "stitch_threshold": "0.1"
+                      }
+                    },
+                    "shape": [
+                      128,
+                      128
+                    ],
+                    "dtype": "uint16",
+                    "finite": true,
+                    "weights": "pretrained"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "after_pull": {
+          "host": {
+            "os": "linux",
+            "arch": "amd64",
+            "rootless": true
+          },
+          "podman_version": "5.8.8",
+          "models": [
+            {
+              "model": "cellpose",
+              "status": "pass",
+              "revision": "3cea282f0432a2e6c8d59d216b73cd5a779594ea",
+              "nahual_revision": "56aa3fe1c36fe891a933a76d05db6fca2c3673f1",
+              "transports": {
+                "tcp": [
+                  {
+                    "model": "cellpose",
+                    "setup": {
+                      "setup": {
+                        "device": "cpu",
+                        "gpu": "False"
+                      },
+                      "execution": {
+                        "return_2d": "True",
+                        "z_axis": "0",
+                        "stitch_threshold": "0.1"
+                      }
+                    },
+                    "shape": [
+                      128,
+                      128
+                    ],
+                    "dtype": "uint16",
+                    "finite": true,
+                    "weights": "pretrained"
+                  },
+                  {
+                    "model": "cellpose",
+                    "setup": {
+                      "setup": {
+                        "device": "cpu",
+                        "gpu": "False"
+                      },
+                      "execution": {
+                        "return_2d": "True",
+                        "z_axis": "0",
+                        "stitch_threshold": "0.1"
+                      }
+                    },
+                    "shape": [
+                      128,
+                      128
+                    ],
+                    "dtype": "uint16",
+                    "finite": true,
+                    "weights": "pretrained"
+                  }
+                ],
+                "ipc": [
+                  {
+                    "model": "cellpose",
+                    "setup": {
+                      "setup": {
+                        "device": "cpu",
+                        "gpu": "False"
+                      },
+                      "execution": {
+                        "return_2d": "True",
+                        "z_axis": "0",
+                        "stitch_threshold": "0.1"
+                      }
+                    },
+                    "shape": [
+                      128,
+                      128
+                    ],
+                    "dtype": "uint16",
+                    "finite": true,
+                    "weights": "pretrained"
+                  },
+                  {
+                    "model": "cellpose",
+                    "setup": {
+                      "setup": {
+                        "device": "cpu",
+                        "gpu": "False"
+                      },
+                      "execution": {
+                        "return_2d": "True",
+                        "z_axis": "0",
+                        "stitch_threshold": "0.1"
+                      }
+                    },
+                    "shape": [
+                      128,
+                      128
+                    ],
+                    "dtype": "uint16",
+                    "finite": true,
+                    "weights": "pretrained"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "image": "baby",
+      "models": [
+        "baby"
+      ],
+      "reference": "ghcr.io/afermg/nahual-baby:00c926d4ae9c1d3e108bc3009e9e33b1d6f230eb-56aa3fe1c36fe891a933a76d05db6fca2c3673f1-nix1",
+      "status": "published-public",
+      "digest": "sha256:f6c6f33ad0883bbf6e5343651bf98e368f43b62cf2126d0e54ff9ed1626d1a04",
+      "alias": "ghcr.io/afermg/nahual-baby:nix1",
+      "archive_bytes": 6139044202,
+      "archive_sha256": "a2614e0ea7217594e06a84c52126fc7802239f2c2b0fe7936c4707f420eae30f",
+      "image_id": "70be93c83703c57cd60535c2457fa0c21a58174ae595baace3ee02234556b52a",
+      "package_url": "https://github.com/users/afermg/packages/container/package/nahual-baby",
+      "visibility": "public",
+      "anonymous_manifest_access": {
+        "success": true,
+        "token_http_status": 200,
+        "manifest_http_status": 200,
+        "config_blob_http_status": 200
+      },
+      "public": true,
+      "validation": {
+        "before_push": {
+          "host": {
+            "os": "linux",
+            "arch": "amd64",
+            "rootless": true
+          },
+          "podman_version": "5.8.8",
+          "models": [
+            {
+              "model": "baby",
+              "status": "pass",
+              "revision": "00c926d4ae9c1d3e108bc3009e9e33b1d6f230eb",
+              "nahual_revision": "56aa3fe1c36fe891a933a76d05db6fca2c3673f1",
+              "transports": {
+                "http": {
+                  "version": "v0.30.7",
+                  "modelset": "yeast-alcatras-brightfield-sCMOS-60x-1z",
+                  "input_shape": [
+                    1,
+                    64,
+                    64,
+                    1
+                  ],
+                  "calls": [
+                    {
+                      "tiles": 1,
+                      "cells": 3,
+                      "keys": [
+                        "angles",
+                        "cell_label",
+                        "centres",
+                        "edgemasks",
+                        "ellipse_dims",
+                        "masks",
+                        "radii"
+                      ]
+                    },
+                    {
+                      "tiles": 1,
+                      "cells": 3,
+                      "keys": [
+                        "angles",
+                        "cell_label",
+                        "centres",
+                        "edgemasks",
+                        "ellipse_dims",
+                        "masks",
+                        "radii"
+                      ]
+                    }
+                  ],
+                  "scope": "pretrained synthetic-input segmentation; not an accuracy test"
+                }
+              }
+            }
+          ]
+        },
+        "after_pull": {
+          "host": {
+            "os": "linux",
+            "arch": "amd64",
+            "rootless": true
+          },
+          "podman_version": "5.8.8",
+          "models": [
+            {
+              "model": "baby",
+              "status": "pass",
+              "revision": "00c926d4ae9c1d3e108bc3009e9e33b1d6f230eb",
+              "nahual_revision": "56aa3fe1c36fe891a933a76d05db6fca2c3673f1",
+              "transports": {
+                "http": {
+                  "version": "v0.30.7",
+                  "modelset": "yeast-alcatras-brightfield-sCMOS-60x-1z",
+                  "input_shape": [
+                    1,
+                    64,
+                    64,
+                    1
+                  ],
+                  "calls": [
+                    {
+                      "tiles": 1,
+                      "cells": 3,
+                      "keys": [
+                        "angles",
+                        "cell_label",
+                        "centres",
+                        "edgemasks",
+                        "ellipse_dims",
+                        "masks",
+                        "radii"
+                      ]
+                    },
+                    {
+                      "tiles": 1,
+                      "cells": 3,
+                      "keys": [
+                        "angles",
+                        "cell_label",
+                        "centres",
+                        "edgemasks",
+                        "ellipse_dims",
+                        "masks",
+                        "radii"
+                      ]
+                    }
+                  ],
+                  "scope": "pretrained synthetic-input segmentation; not an accuracy test"
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

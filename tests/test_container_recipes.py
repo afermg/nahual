@@ -33,12 +33,38 @@ def test_image_does_not_implicitly_activate_legacy_gpu_hooks():
     assert "NVIDIA_VISIBLE_DEVICES=all" not in recipe
 
 
+def test_images_use_nix_offline_with_a_registered_store():
+    recipe = files("nahual").joinpath("oci/image.nix").read_text()
+    assert "includeNixDB = true;" in recipe
+    assert "pkgs.nix" in recipe
+    assert "nix run --offline --no-write-lock-file" in recipe
+    assert '"path:${runtimeFlake}#$app"' in recipe
+    assert 'writeTextDir "flake.nix"' in recipe
+    # JSON is not a Nix expression; the generated flake must decode it. The
+    # store path must be direct, not a root-filesystem symlink outside the flake.
+    assert "builtins.fromJSON" in recipe
+    assert "builtins.toJSON" in recipe
+    assert '"org.nahual.runtime" = "nix-offline-v1"' in recipe
+
+
+def test_baby_uses_a_pinned_nix_managed_tensorflow_wheel():
+    recipe = files("nahual").joinpath("oci/baby.nix").read_text()
+    assert 'version = "2.13.0";' in recipe
+    assert "tensorflow-bin.override" in recipe
+    assert (
+        'sha256 = "19ee67901702b26787ad685cca65730c163c101c0c2f238a2584d714e0fa8c25"'
+        in recipe
+    )
+    assert "upstream.packages.${system}.baby.override" in recipe
+    assert 'program = "${baby}/bin/baby-phone"' in recipe
+
+
 def test_unidino_does_not_download_restricted_weights():
     model = oci.get_model("unidino")
     assert model["smoke"]["setup"]["pretrained"] is False
     assert model["smoke"]["weights"] == "random initialization"
     recipe = files("nahual").joinpath("oci/flake.nix").read_text()
-    assert "upstream.apps.${system}.default.program" in recipe
+    assert "default = upstream.apps.${system}.default;" in recipe
     assert "CC BY-NC-ND" in model["note"]
 
 

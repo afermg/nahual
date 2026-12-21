@@ -42,7 +42,12 @@ def test_rootless_defaults_do_not_expose_or_pull():
     assert "nix" not in command
     assert command[-1] == "tcp://0.0.0.0:5555"
     model = oci.get_model("cellpose")
-    assert command[-2].endswith(model["revision"] + "-" + model["nahual_revision"])
+    assert command[-2] == "default"
+    assert command[-3] == oci.image_reference(model)
+    assert command[-3].endswith(
+        model["revision"] + "-" + model["nahual_revision"] + "-nix1"
+    )
+    assert command[-3].startswith("ghcr.io/afermg/nahual-")
 
 
 @pytest.mark.parametrize("variant", ["morphem", "openphenom"])
@@ -128,6 +133,7 @@ def test_load_verifies_provenance_then_tags(tmp_path, monkeypatch, bad_label):
         "org.opencontainers.image.revision": model["revision"],
         "org.opencontainers.image.source": f"https://github.com/{model['repository']}",
         "org.nahual.protocol.revision": model["nahual_revision"],
+        "org.nahual.runtime": "nix-offline-v1",
     }
     if bad_label:
         labels[f"org.opencontainers.image.{bad_label}"] = (
@@ -197,5 +203,6 @@ def test_missing_executable_returns_actionable_error(monkeypatch, capsys):
         raise FileNotFoundError("podman not found")
 
     monkeypatch.setattr(oci.os, "execvp", missing)
+    monkeypatch.setattr(oci, "verify_image", lambda *args: None)
     assert oci.main(["run", "cellpose"]) == 1
     assert "podman not found" in capsys.readouterr().err
