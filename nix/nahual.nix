@@ -2,6 +2,7 @@
   lib,
   buildPythonPackage,
   fetchFromGitHub,
+  hatch-vcs,
   hatchling,
   numpy,
   pynng,
@@ -10,9 +11,9 @@
   loguru,
   matplotlib,
 }:
-buildPythonPackage {
+buildPythonPackage rec {
   pname = "nahual";
-  version = "0.0.11";
+  version = "0.0.12";
   format = "pyproject";
 
   src = ./..;
@@ -24,8 +25,11 @@ buildPythonPackage {
   # };
 
   build-system = [
+    hatch-vcs
     hatchling
   ];
+
+  env.SETUPTOOLS_SCM_PRETEND_VERSION_FOR_NAHUAL = version;
 
   dependencies = [
     numpy

@@ -27,19 +27,50 @@
           pkgs.zlib # Numpy
           pkgs.stdenv.cc.cc
         ];
-      in
-      with pkgs;
-      rec {
-        packages = import ./nix {
+        corePackages = import ./nix {
           inherit (pkgs) lib python3Packages;
           inherit pkgs;
+        };
+        phenoprofiler = pkgs.callPackage ./nix/phenoprofiler.nix {
+          inherit (corePackages) nahual;
+        };
+        cudaPkgs = import nixpkgs {
+          inherit system;
+          config = {
+            allowUnfree = true;
+            cudaSupport = true;
+          };
+        };
+        phenoprofilerCuda = cudaPkgs.callPackage ./nix/phenoprofiler.nix {
+          inherit (corePackages) nahual;
+        };
+      in
+      with pkgs;
+      {
+        packages =
+          corePackages
+          // lib.optionalAttrs stdenv.hostPlatform.isLinux {
+            phenoprofiler = phenoprofiler.package;
+          }
+          // lib.optionalAttrs (system == "x86_64-linux") {
+            phenoprofiler-cuda = phenoprofilerCuda.package;
+          };
+        apps =
+          lib.optionalAttrs stdenv.hostPlatform.isLinux {
+            phenoprofiler = phenoprofiler.app;
+          }
+          // lib.optionalAttrs (system == "x86_64-linux") {
+            phenoprofiler-cuda = phenoprofilerCuda.app;
+          };
+        checks = lib.optionalAttrs stdenv.hostPlatform.isLinux {
+          phenoprofiler = phenoprofiler.check;
         };
         devShells = {
           default =
             let
               python_with_pkgs = pkgs.python3.withPackages (pp: [
                 # Add python pkgs here that you need from nix repos
-                packages.nahual
+                corePackages.nahual
               ]);
             in
             mkShell {
