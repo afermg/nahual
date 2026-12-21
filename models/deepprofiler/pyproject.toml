@@ -1,0 +1,21 @@
+[project]
+name = "nahual-deepprofiler"
+version = "0.1.0"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "deepprofiler==0.5.1",
+    "nahual",
+    "tensorflow==2.15.1",
+    "trio>=0.30,<1",
+]
+
+[project.optional-dependencies]
+cuda = ["tensorflow[and-cuda]==2.15.1"]
+
+[tool.uv]
+package = false
+environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
+
+[tool.uv.sources]
+deepprofiler = { git = "https://github.com/cytomining/DeepProfiler.git", rev = "eb3ac970c5f527c7ffff2b3db9964e7361ba46b0" }
+nahual = { path = "../..", editable = true }

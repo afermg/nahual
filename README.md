@@ -30,7 +30,7 @@ Thus the goal of this tool is provide a way to deploy model(s) in one (or many) 
 
 ## Available models and tools
 
-All wraps are deployed with [Nix](https://nixos.org/). Most neural-model wraps run on GPU (`cuda:0` or `GPU:0`); CPU-only tools are identified in their table entry. Launch any of them with `nix run github:afermg/<repo> -- ipc:///tmp/<name>.ipc`. With `nahual >= 0.0.9` a single server can host multiple `setup()` calls — re-call setup with a new dict to swap models without restarting.
+Most wrappers use [Nix](https://nixos.org/). Launch separately hosted Nix wrappers with `nix run github:afermg/<repo> -- ipc:///tmp/<name>.ipc`; for in-repo models, follow the linked model instructions. DeepProfiler Cell Painting CNN v1 uses a locked `uv` environment. Most neural-model wrappers run on GPU (`cuda:0` or `GPU:0`); CPU-only tools are identified in their table entry. With `nahual >= 0.0.9` a single server can host multiple `setup()` calls — re-call setup with a new dict to swap models without restarting.
 
 ### Embeddings / feature extraction
 
@@ -44,7 +44,8 @@ All wraps are deployed with [Nix](https://nixos.org/). Most neural-model wraps r
 | [uniDINO](https://github.com/afermg/uniDINO) | `(N, 384 × C)` | Assay-independent fluorescence-microscopy ViT. Each channel is embedded independently with the shared single-channel backbone, then the cls tokens are concatenated in channel order. Official weights are separately licensed CC BY-NC-ND 4.0 (non-commercial, no derivatives), Pooch-cached on request or available through an opt-in Nix app, and excluded from the default closure. |
 | [ChannelSFormer](https://github.com/afermg/ChannelSFormer) | `(N, 384)` | Channel-agnostic ViT for cell-painting (insitro). As of 2026-12-21, I couldn't find pretrained weights online. The wrapper uses random initialization unless you supply a local `.pth` checkpoint via `weights`. |
 | [PhenoProfiler](models/phenoprofiler/README.md) | `(N, 672)` | Five-channel Cell Painting field embeddings (DNA, ER, RNA, AGP, Mito). In-repo Linux CPU/CUDA apps; supply the upstream checkpoint. |
-| [DeepProfiler (CPCNNv1)](https://github.com/afermg/DeepProfiler) | `(N, 2048 · ⌈C/3⌉)` | TensorFlow ResNet50V2 ImageNet morphological profiler. Same multi-pass channel handling as DINOv2/v3. |
+| [DeepProfiler — Cell Painting CNN v1](models/deepprofiler/README.md) | `(N_cells, 1280)` | Five-stain EfficientNet-B0 embeddings from nucleus-centered crops. Supply the authors’ checkpoint. |
+| [DeepProfiler — legacy ImageNet baseline](https://github.com/afermg/DeepProfiler) | `(N, 2048 · ⌈C/3⌉)` | TensorFlow ResNet50V2 with multi-pass channel handling; not Cell Painting CNN v1. |
 | [WND-CHARM (CharmFeatures)](https://github.com/afermg/nahual_charm_features) | `(N, 2895 × C)` default; `(N, 1047 × C)` short | CPU-only classical image descriptors: Haralick, Tamura, Gabor, Zernike, Chebyshev, Radon, moments, histograms, edge/object statistics, and custom transform combinations. Array-only LGPL-2.1 wrapper; accepts YX, NYX, NCYX, or singleton-Z NCZYX, processes channels independently, and concatenates them in channel order. |
 
 ### Segmentation
