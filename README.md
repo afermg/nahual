@@ -53,7 +53,7 @@ Most wrappers use [Nix](https://nixos.org/). Launch separately hosted Nix wrappe
 | Model | Output | Notes |
 |---|---|---|
 | [BABY](https://github.com/afermg/baby) | yeast labels + lineage | Budding-yeast seg, tracking, lineage. |
-| [Cellpose](https://github.com/afermg/cellpose) | `(H, W)` instance mask | Generalist segmentation. |
+| [Cellpose](models/cellpose/README.md) | `(H, W)` instance mask by default | In-repo Cellpose 4.3 server, with `cpsam_v2` as the default checkpoint. |
 | [StarDist](https://github.com/afermg/stardist) | `(N, H, W)` int32 | Star-convex polygon segmentation, TF backend. |
 | [EmbedSeg](https://github.com/afermg/EmbedSeg) | `(N, H, W)` int32 | Embedding-based instance segmentation (PyTorch). |
 | [InstanSeg](https://github.com/afermg/instanseg) | `(N, H, W)` int32 | Fast cell segmentation across biomarkers. |
