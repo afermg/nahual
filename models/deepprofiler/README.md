@@ -26,6 +26,33 @@ Use `dispatch_setup_process("deepprofiler-cpcnn-v1")` with the private endpoint.
 
 `profile_site` uses upstream `prepare_boxes` and `crop_graph`: dip into the field at ±64 pixels, divide box corners by the field dimensions as upstream does, bilinearly sample 128 × 128 and apply upstream zero extrapolation at image boundaries. Each crop/stain is min–max normalized over YX with the Keras epsilon. No object mask is multiplied into the crop; no external clipping, scaling, illumination correction, or field resizing is applied. Shape and stain identity must be established before calling the server.
 
+## Overlap site loading with inference
+
+Use `prefetch_sites` on the client to overlap verified image reads with GPU work.
+Pass a replayable sequence of rows for one partition, not a one-shot iterator.
+The reader returns results and raises read errors in input order. Keep inference,
+mask decisions, pooling and writes on the caller thread.
+
+```python
+from models.deepprofiler.prefetch import prefetch_sites
+
+with prefetch_sites(rows, read_verified_site, depth=8) as take:
+    for row in rows:
+        image, proof = take(row)
+        process_site(row, image, proof)
+```
+
+Use thread-safe readers only. For mixed inputs, pass a `can_prefetch` predicate
+that returns `False` for thread-bound readers such as SQLite connections. Use
+a separate executor for any nested channel reads to avoid pool starvation.
+Budget memory for up to `depth` pending images plus the current image per worker.
+
+In a 64-site loading benchmark, eight concurrent sites with a separate pool of
+40 channel threads took 3.33–3.34 s versus 14.21 s serially. Decoded pixel
+hashes, shapes, dtypes and input proofs matched. Twelve sites did not improve
+on eight. This measures loading and verification, not end-to-end GPU throughput.
+The helper is opt-in; it does not change running servers or checkpoint contracts.
+
 ## Verification
 
 Run `smoke.py` under the locked runtime using a checkout of the pinned upstream revision and the local checkpoint. It compares the wrapper to upstream `Profile` on the real cpg0000 BR00116991/A01/1 fixture with 109 CellProfiler nucleus centers, in the verified training stain order. It checks crop arrays, all embeddings, empty-mask behavior, and the Nahual IPC path.
